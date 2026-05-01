@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>弓道 水戸クラブ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1208;
+      --paper: #f5f0e8;
+      --vermilion: #c0392b;
+      --gold: #b8860b;
+      --light-gold: #d4a843;
+      --mist: #e8e0d0;
+      --shadow: rgba(26,18,8,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Noto Serif JP', serif;
+      overflow-x: hidden;
+    }
+
+    /* ── 和紙テクスチャ背景 ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── ナビゲーション ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 3rem;
+      background: rgba(245,240,232,0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(184,134,11,0.25);
+    }
+
+    .nav-logo {
+      font-size: 1.4rem; font-weight: 900; letter-spacing: 0.15em;
+      color: var(--ink);
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .nav-logo::before {
+      content: '弓';
+      font-size: 1.8rem; color: var(--vermilion);
+      font-style: italic;
+    }
+
+    nav ul { list-style: none; display: flex; gap: 2.5rem; }
+    nav ul a {
+      text-decoration: none; color: var(--ink);
+      font-size: 0.85rem; letter-spacing: 0.12em;
+      font-weight: 400; position: relative;
+      transition: color 0.3s;
+    }
+    nav ul a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--vermilion);
+      transition: width 0.3s;
+    }
+    nav ul a:hover { color: var(--vermilion); }
+    nav ul a:hover::after { width: 100%; }
+
+    /* ── ヒーロー ── */
+    .hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: center; padding: 8rem 4rem 4rem 6rem;
+      position: relative; z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem; letter-spacing: 0.4em;
+      color: var(--gold); text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 1s ease both;
+    }
+
+    .hero-title-jp {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900; line-height: 1.1;
+      letter-spacing: 0.06em;
+      animation: fadeUp 1s 0.15s ease both;
+    }
+    .hero-title-jp .accent { color: var(--vermilion); }
+
+    .hero-title-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      font-weight: 300; font-style: italic;
+      letter-spacing: 0.25em; color: var(--gold);
+      margin-top: 0.5rem;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .hero-desc {
+      margin-top: 2rem; max-width: 400px;
+      font-size: 0.95rem; line-height: 2;
+      color: rgba(26,18,8,0.7);
+      animation: fadeUp 1s 0.45s ease both;
+    }
+
+    .hero-cta {
+      margin-top: 3rem; display: flex; gap: 1.2rem;
+      animation: fadeUp 1s 0.6s ease both;
+    }
+
+    .btn-primary {
+      padding: 0.9rem 2.2rem;
+      background: var(--vermilion); color: #fff;
+      text-decoration: none; font-size: 0.85rem;
+      letter-spacing: 0.15em; font-weight: 600;
+      transition: all 0.3s; border: 1px solid var(--vermilion);
+    }
+    .btn-primary:hover {
+      background: transparent; color: var(--vermilion);
+    }
+    .btn-outline {
+      padding: 0.9rem 2.2rem;
+      border: 1px solid var(--ink); color: var(--ink);
+      text-decoration: none; font-size: 0.85rem;
+      letter-spacing: 0.15em; font-weight: 400;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover {
+      background: var(--ink); color: var(--paper);
+    }
+
+    /* ── 弓の装飾 SVG ── */
+    .hero-right {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .hero-art {
+      width: 100%; height: 100%;
+      position: absolute; inset: 0;
+    }
+
+    /* 的（まと）の大円装飾 */
+    .mato-bg {
+      position: absolute; right: -5vw; top: 50%;
+      transform: translateY(-50%);
+      width: 65vw; height: 65vw; max-width: 700px; max-height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(184,134,11,0.08) 0%, transparent 70%);
+      border: 1px solid rgba(184,134,11,0.18);
+      animation: pulse 6s ease-in-out infinite;
+    }
+    .mato-mid {
+      position: absolute; right: 2vw; top: 50%;
+      transform: translateY(-50%);
+      width: 42vw; height: 42vw; max-width: 460px; max-height: 460px;
+      border-radius: 50%;
+      border: 1px solid rgba(192,57,43,0.2);
+      animation: pulse 6s 1s ease-in-out infinite;
+    }
+    .mato-inner {
+      position: absolute; right: 10vw; top: 50%;
+      transform: translateY(-50%);
+      width: 22vw; height: 22vw; max-width: 240px; max-height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192,57,43,0.12), transparent);
+      border: 2px solid rgba(192,57,43,0.35);
+      animation: pulse 6s 2s ease-in-out infinite;
+    }
+
+    /* 矢（や）の線 */
+    .arrow-line {
+      position: absolute; top: 50%; right: 0;
+      transform: translateY(-50%);
+      width: 55%; height: 2px;
+      background: linear-gradient(to right, transparent, var(--gold) 60%, var(--vermilion));
+      animation: arrowFly 3s 1.5s ease both;
+      transform-origin: right;
+    }
+    .arrow-tip {
+      position: absolute; right: 14vw; top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 14px solid var(--vermilion);
+      animation: arrowFly 3s 1.5s ease both;
+    }
+
+    @keyframes arrowFly {
+      from { opacity: 0; transform: translateY(-50%) scaleX(0); }
+      to   { opacity: 1; transform: translateY(-50%) scaleX(1); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: translateY(-50%) scale(1); }
+      50%       { opacity: 1;   transform: translateY(-50%) scale(1.02); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── セクション共通 ── */
+    section { position: relative; z-index: 1; }
+
+    .section-header {
+      text-align: center; margin-bottom: 4rem;
+    }
+    .section-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.8rem; letter-spacing: 0.45em;
+      color: var(--gold); text-transform: uppercase;
+      display: block; margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900; letter-spacing: 0.08em;
+    }
+    .section-divider {
+      width: 60px; height: 2px;
+      background: var(--vermilion);
+      margin: 1rem auto 0;
+    }
+
+    .about {
+      padding: 7rem 6rem;
+      max-width: 800px;
+    }
+    .about-text p {
+      font-size: 1rem; line-height: 2.2;
+      color: rgba(26,18,8,0.78);
+      margin-bottom: 1.2rem;
+    }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .stat-card {
+      padding: 2rem;
+      border: 1px solid rgba(184,134,11,0.3);
+      text-align: center;
+      background: rgba(255,255,255,0.5);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px var(--shadow);
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem; font-weight: 600;
+      color: var(--vermilion); line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.78rem; letter-spacing: 0.15em;
+      color: rgba(26,18,8,0.55); margin-top: 0.4rem;
+    }
+
+    /* ── 活動内容 ── */
+    .activities {
+      padding: 7rem 6rem;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .activities .section-title { color: var(--paper); }
+    .activities .section-label { color: var(--light-gold); }
+    .activities .section-divider { background: var(--light-gold); }
+
+    .activity-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 4rem;
+    }
+    .activity-card {
+      padding: 3rem 2.5rem;
+      border: 1px solid rgba(184,134,11,0.15);
+      transition: background 0.4s;
+      position: relative; overflow: hidden;
+    }
+    .activity-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--vermilion);
+      transform: translateX(-100%);
+      transition: transform 0.5s cubic-bezier(.77,0,.175,1);
+      z-index: 0;
+    }
+    .activity-card:hover::before { transform: translateX(0); }
+    .activity-card > * { position: relative; z-index: 1; }
+
+    .activity-icon {
+      font-size: 2.5rem; margin-bottom: 1.5rem;
+      display: block;
+    }
+    .activity-title {
+      font-size: 1.1rem; font-weight: 600;
+      letter-spacing: 0.1em; margin-bottom: 1rem;
+      color: var(--light-gold);
+    }
+    .activity-card:hover .activity-title { color: #fff; }
+    .activity-body {
+      font-size: 0.88rem; line-height: 1.9;
+      color: rgba(245,240,232,0.65);
+    }
+    .activity-card:hover .activity-body { color: rgba(255,255,255,0.9); }
+
+    /* ── スケジュール ── */
+    .schedule { padding: 7rem 6rem; }
+    .schedule-table {
+      width: 100%; border-collapse: collapse;
+      margin-top: 3rem;
+    }
+    .schedule-table th {
+      padding: 1rem 1.5rem; text-align: left;
+      font-size: 0.78rem; letter-spacing: 0.2em;
+      border-bottom: 2px solid var(--gold);
+      color: var(--gold); font-weight: 600;
+    }
+    .schedule-table td {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid rgba(184,134,11,0.15);
+      font-size: 0.9rem; line-height: 1.6;
+    }
+    .schedule-table tr:hover td {
+      background: rgba(184,134,11,0.04);
+    }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.7rem;
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      border: 1px solid; border-radius: 2px;
+    }
+    .badge-regular { border-color: var(--gold); color: var(--gold); }
+    .badge-event { border-color: var(--vermilion); color: var(--vermilion); }
+
+    /* ── お問い合わせ ── */
+    .contact {
+      padding: 7rem 6rem;
+      background: linear-gradient(135deg, var(--ink) 0%, #2d1f0a 100%);
+      color: var(--paper);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: start;
+    }
+    .contact .section-header { text-align: left; }
+    .contact .section-title { color: var(--paper); }
+    .contact .section-label { color: var(--light-gold); }
+    .contact .section-divider { margin: 1rem 0 0; background: var(--light-gold); }
+
+    .contact-info { margin-top: 3rem; }
+    .contact-item {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      margin-bottom: 2rem; padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(184,134,11,0.2);
+    }
+    .contact-icon {
+      font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem;
+    }
+    .contact-label {
+      font-size: 0.7rem; letter-spacing: 0.2em;
+      color: var(--light-gold); margin-bottom: 0.3rem;
+    }
+    .contact-value { font-size: 0.95rem; line-height: 1.6; }
+
+    /* ── メールフォーム ── */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label {
+      display: block; font-size: 0.75rem;
+      letter-spacing: 0.2em; color: var(--light-gold);
+      margin-bottom: 0.5rem;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 0.85rem 1rem;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(184,134,11,0.3);
+      color: var(--paper); font-family: inherit; font-size: 0.9rem;
+      outline: none; transition: border-color 0.3s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--gold);
+    }
+    .form-select option { background: var(--ink); }
+    .form-textarea { height: 120px; resize: vertical; }
+
+    .btn-submit {
+      width: 100%; padding: 1rem;
+      background: var(--vermilion); color: #fff;
+      border: none; cursor: pointer;
+      font-family: inherit; font-size: 0.88rem;
+      letter-spacing: 0.2em; font-weight: 600;
+      transition: background 0.3s;
+    }
+    .btn-submit:hover { background: #a93226; }
+
+    /* ── フッター ── */
+    footer {
+      padding: 3rem 6rem;
+      background: #0f0b05; color: rgba(245,240,232,0.4);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; letter-spacing: 0.1em;
+    }
+    footer .footer-logo {
+      font-size: 1.1rem; font-weight: 900;
+      color: var(--light-gold); letter-spacing: 0.2em;
+    }
+
+    /* ── レスポンシブ ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { gap: 1.2rem; }
+
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 7rem 2rem 3rem; }
+      .hero-right { display: none; }
+
+      .about, .contact { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 2rem; }
+      .activities { padding: 4rem 2rem; }
+      .activity-grid { grid-template-columns: 1fr; }
+      .schedule { padding: 4rem 2rem; }
+      footer { flex-direction: column; gap: 1rem; padding: 2rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ナビゲーション -->
+<nav>
+  <div class="nav-logo">水戸クラブ</div>
+  <ul>
+    <li><a href="#about">水戸クラブについて</a></li>
+    <li><a href="#activities">活動内容</a></li>
+    <li><a href="#contact">お問い合わせ</a></li>
+  </ul>
+</nav>
+
+<!-- ヒーロー -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-eyebrow">Mito Kyudo Club — ときわ支部運営</span>
+    <h1 class="hero-title-jp"><span class="accent">弓</span>道<br>水戸<br>クラブ</h1>
+    <p class="hero-title-en">Mito Kyudo Club — Tokiwa Branch</p>
+    <p class="hero-desc">
+      静寂の中に宿る集中力。<br>
+      一本の矢に込める精神と技術。<br>
+      茨城県弓道連盟 ときわ支部が運営する弓道クラブです。
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn-primary">入会する</a>
+      <a href="#activities" class="btn-outline">活動を見る</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="mato-bg"></div>
+    <div class="mato-mid"></div>
+    <div class="mato-inner"></div>
+    <div class="arrow-line"></div>
+    <div class="arrow-tip"></div>
+  </div>
+</section>
+
+<!-- 弓道について -->
+<section class="about" id="about">
+  <div class="about-text">
+    <div class="section-header" style="text-align:left;">
+      <span class="section-label">About Us</span>
+      <h2 class="section-title">水戸クラブについて</h2>
+      <div class="section-divider" style="margin:1rem 0 0;"></div>
+    </div>
+    <br>
+    <p>水戸クラブは茨城県弓道連盟のときわ支部が運営しています。</p>
+    <p>ときわ支部は、主に昼間に仕事をしている社会人を中心に活動しています。</p>
+  </div>
+
+</section>
+
+<!-- 活動内容 -->
+<section class="activities" id="activities">
+  <div class="section-header">
+    <span class="section-label">Activities</span>
+    <h2 class="section-title">活動内容</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="activity-grid">
+    <div class="activity-card">
+      <span class="activity-icon">🎯</span>
+      <div class="activity-title">定期練習</div>
+      <p class="activity-body">月・水の週2回、茨城県立武道館にて練習を行っています。夜の7時〜9時の時間で練習しています。</p>
+    </div>
+    <div class="activity-card">
+      <span class="activity-icon">🏆</span>
+      <div class="activity-title">大会参加</div>
+      <p class="activity-body">茨城県連主催の大会や水戸市の大会、その他、地連の大会に参加しています。</p>
+    </div>
+    <div class="activity-card">
+      <span class="activity-icon">📜</span>
+      <div class="activity-title">段位取得</div>
+      <p class="activity-body">全日本弓道連盟の審査に対応した指導を行い、段位・級位取得をサポートします。</p>
+    </div>
+    <div class="activity-card">
+      <span class="activity-icon">👘</span>
+      <div class="activity-title">礼法・所作</div>
+      <p class="activity-body">弓道衣の着方から道場での礼法まで、武道としての作法を身につけることができます。</p>
+    </div>
+    <div class="activity-card">
+      <span class="activity-icon">🤝</span>
+      <div class="activity-title">他大学との交流</div>
+      <p class="activity-body">近隣大学の弓道部・サークルとの合同練習や親善試合を定期的に開催しています。</p>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- お問い合わせ -->
+<section class="contact" id="contact">
+  <div>
+    <div class="section-header">
+      <span class="section-label">Contact</span>
+      <h2 class="section-title">お問い合わせ</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="contact-info">
+      <div class="contact-item" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
+        <span class="contact-icon">🕐</span>
+        <div>
+          <div class="contact-label">PRACTICE HOURS</div>
+          <div class="contact-value">月・水曜日<br>19:00 〜 21:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div style="margin-bottom:2rem;">
+      <p style="font-size:0.88rem; line-height:1.9; color:rgba(245,240,232,0.65);">
+        入会・見学のご希望、ご質問などお気軽にご連絡ください。<br>
+        通常2〜3日以内にご返信いたします。
+      </p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">お名前</label>
+      <input class="form-input" type="text" placeholder="山田 太郎">
+    </div>
+    <div class="form-group">
+      <label class="form-label">メールアドレス</label>
+      <input class="form-input" type="email" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">お問い合わせ種別</label>
+      <select class="form-select">
+        <option>入会・見学について</option>
+        <option>活動内容について</option>
+        <option>練習日程について</option>
+        <option>その他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メッセージ</label>
+      <textarea class="form-textarea" placeholder="ご質問・ご要望をご記入ください…"></textarea>
+    </div>
+    <button class="btn-submit" onclick="handleSubmit(this)">送信する</button>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer>
+  <div class="footer-logo">水戸クラブ</div>
+  <div>© 2025 茨城県弓道連盟 ときわ支部 水戸クラブ. All rights reserved.</div>
+</footer>
+
+<script>
+  // フォーム送信ハンドラ（Gmail連携あり）
+  function handleSubmit(btn) {
+    const inputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
+    const name    = inputs[0].value.trim();
+    const email   = inputs[1].value.trim();
+    const subject = inputs[2].value;
+    const body    = inputs[3].value.trim();
+
+    if (!name || !email || !body) {
+      alert('お名前、メールアドレス、メッセージをご入力ください。');
+      return;
+    }
+
+    // Gmailのmailto形式でメールクライアントを起動
+    const to      = 'mayumi.kai@example.ac.jp';
+    const sub     = encodeURIComponent(`【水戸クラブHP問い合わせ】${subject} - ${name}`);
+    const bodyStr = encodeURIComponent(
+      `お名前: ${name}\nメールアドレス: ${email}\n種別: ${subject}\n\n${body}\n\n---\n水戸クラブHPお問い合わせフォームより`
+    );
+
+    // Gmail Web版で開く場合
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(to)}&su=${sub}&body=${bodyStr}`;
+
+    // 通常のメールクライアント（Gmailアプリ等）で開く場合
+    const mailtoUrl = `mailto:${to}?subject=${sub}&body=${bodyStr}`;
+
+    // Gmailで開く（新しいタブ）
+    if (confirm('Gmailで送信しますか？\n（キャンセルでメールアプリを使用）')) {
+      window.open(gmailUrl, '_blank');
+    } else {
+      window.location.href = mailtoUrl;
+    }
+
+    // フォームをクリア
+    inputs.forEach(i => i.value = '');
+    btn.textContent = '送信しました ✓';
+    btn.style.background = '#27ae60';
+    setTimeout(() => {
+      btn.textContent = '送信する';
+      btn.style.background = '';
+    }, 4000);
+  }
+</script>
+</body>
+</html>
